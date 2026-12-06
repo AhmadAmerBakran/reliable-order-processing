@@ -1,0 +1,44 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: demo
+      RABBITMQ_DEFAULT_PASS: demo
+    volumes:
+      - brokerdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  order:
+    build: .
+    environment:
+      SERVICE_ROLE: order
+      DELIVERY_MODE: ${DELIVERY_MODE:-reliable}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - orderdata:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  reservation:
+    build: .
+    environment:
+      SERVICE_ROLE: reservation
+      DELIVERY_MODE: ${DELIVERY_MODE:-reliable}
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - reservationdata:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  brokerdata:
+  orderdata:
+  reservationdata:
