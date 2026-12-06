@@ -20,7 +20,20 @@ if (role == "reservation")
     builder.Services.AddHostedService(sp => new ReservationWorker(database, broker, fault, reliable));
 
 var app = builder.Build();
-app.MapGet("/health", () => Results.Ok(new { role, mode }));
+app.MapGet("/health", () =>
+{
+    try
+    {
+        using var connection = broker.Connect();
+        using var channel = broker.OpenChannel(connection);
+        return Results.Ok(new { role, mode });
+    }
+    catch (Exception exception)
+    {
+        Console.WriteLine($"Readiness: {exception.Message}");
+        return Results.StatusCode(503);
+    }
+});
 
 if (role == "order")
     OrderEndpoints.Map(app, database, broker, fault, reliable);
