@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-06",
+  "commit": "8bc3c5c5d81e9e1e5b32bc0f66d1350732f06d58",
+  "run": "https://github.com/AhmadAmerBakran/reliable-order-processing/actions/runs/47689949362",
+  "job": "https://github.com/AhmadAmerBakran/reliable-order-processing/actions/runs/47689949362/job/146209886807",
+  "conclusion": "success",
+  "results": [
+    {
+      "mode": "direct",
+      "scenario": "normal",
+      "order_id": "4ee903a8-c9c6-44d8-8bb2-83a8712dc9fd",
+      "orders": 1,
+      "pending": 0,
+      "sent": 0,
+      "deliveries": 1,
+      "reservations": 1
+    },
+    {
+      "mode": "direct",
+      "scenario": "order commit before publication",
+      "order_id": "5c377c11-f068-4495-afa0-3cb588bafac0",
+      "orders": 1,
+      "pending": 0,
+      "sent": 0,
+      "deliveries": 0,
+      "reservations": 0
+    },
+    {
+      "mode": "direct",
+      "scenario": "consumer commit before acknowledgement",
+      "order_id": "e2f5236f-9174-49a7-abdc-46749c9f3750",
+      "orders": 1,
+      "pending": 0,
+      "sent": 0,
+      "deliveries": 2,
+      "reservations": 2
+    },
+    {
+      "mode": "reliable",
+      "scenario": "normal",
+      "order_id": "ad02ba05-95c2-4ecc-a2b9-2d9ef53395f4",
+      "orders": 1,
+      "pending": 0,
+      "sent": 1,
+      "deliveries": 1,
+      "reservations": 1
+    },
+    {
+      "mode": "reliable",
+      "scenario": "order commit before publication",
+      "order_id": "e3ea2cbd-566e-42be-804f-60867032e856",
+      "orders": 1,
+      "pending": 0,
+      "sent": 1,
+      "deliveries": 1,
+      "reservations": 1
+    },
+    {
+      "mode": "reliable",
+      "scenario": "consumer commit before acknowledgement",
+      "order_id": "ee45f3bb-9559-4551-888f-fa85cf3f10f2",
+      "orders": 1,
+      "pending": 0,
+      "sent": 1,
+      "deliveries": 2,
+      "reservations": 1
+    },
+    {
+      "mode": "reliable",
+      "scenario": "publisher confirmation before marking sent",
+      "order_id": "56f68726-d887-4698-b9ac-b056e5347f97",
+      "orders": 1,
+      "pending": 0,
+      "sent": 1,
+      "deliveries": 2,
+      "reservations": 1
+    }
+  ]
+}

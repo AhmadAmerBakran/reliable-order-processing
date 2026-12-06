@@ -36,6 +36,19 @@ The runner prints the observed counts and exits with a nonzero status if an asse
 
 The direct mode is selected with DELIVERY_MODE=direct. A separate set of volumes is necessary when comparing modes.
 
+## Recorded results
+
+The [December 6 experiment run](https://github.com/AhmadAmerBakran/reliable-order-processing/actions/runs/47689949362) passed all seven cases. The observed counts and the tested commit are recorded in [results.json](experiments/results.json).
+
+| Scenario | Direct deliveries / reservations | Reliable deliveries / reservations |
+| --- | --- | --- |
+| Normal | 1 / 1 | 1 / 1 |
+| Exit after order commit | 0 / 0 | 1 / 1 |
+| Exit after consumer commit | 2 / 2 | 2 / 1 |
+| Exit after publisher confirmation | Not applicable | 2 / 1 |
+
+Every case retained one order. The direct mode was observed for five seconds after the order service restarted. All reliable cases ended with no pending outbox entry.
+
 ## Limitations
 
 Broker confirmation establishes broker acceptance, not completion of the reservation. Outbox publication can repeat. The idempotency key limits the effect of repeated delivery of the same event, not of distinct events or external side effects. Recovery assumes the service restarts, persisted data remains available and the broker can accept messages. The experiment is not a throughput or high availability benchmark.
