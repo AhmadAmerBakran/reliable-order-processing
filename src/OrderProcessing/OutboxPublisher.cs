@@ -8,7 +8,9 @@ public sealed class OutboxPublisher(Database database, Broker broker, Fault faul
         {
             try
             {
-                var message = ReadPending();
+                OrderPlaced? message;
+                lock (fault)
+                    message = ReadPending();
                 if (message is not null)
                 {
                     broker.Publish(message);

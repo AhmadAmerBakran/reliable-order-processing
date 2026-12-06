@@ -7,28 +7,31 @@ public static class OrderEndpoints
         app.MapPost("/orders/{id:guid}", (Guid id, bool? crashAfterCommit) =>
         {
             var message = new OrderPlaced(Guid.NewGuid(), id);
-            using (var connection = database.Open())
-            using (var transaction = connection.BeginTransaction())
+            lock (fault)
             {
-                using var order = Database.Command(connection, transaction,
-                    "INSERT INTO Orders (Id) VALUES ($id) ON CONFLICT(Id) DO NOTHING",
-                    ("$id", id.ToString()));
-                if (order.ExecuteNonQuery() == 0)
-                    return Results.Conflict();
-
-                if (reliable)
+                using (var connection = database.Open())
+                using (var transaction = connection.BeginTransaction())
                 {
-                    using var entry = Database.Command(connection, transaction,
-                        "INSERT INTO Outbox (EventId, OrderId) VALUES ($event, $order)",
-                        ("$event", message.EventId.ToString()), ("$order", id.ToString()));
-                    entry.ExecuteNonQuery();
+                    using var order = Database.Command(connection, transaction,
+                        "INSERT INTO Orders (Id) VALUES ($id) ON CONFLICT(Id) DO NOTHING",
+                        ("$id", id.ToString()));
+                    if (order.ExecuteNonQuery() == 0)
+                        return Results.Conflict();
+
+                    if (reliable)
+                    {
+                        using var entry = Database.Command(connection, transaction,
+                            "INSERT INTO Outbox (EventId, OrderId) VALUES ($event, $order)",
+                            ("$event", message.EventId.ToString()), ("$order", id.ToString()));
+                        entry.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
                 }
 
-                transaction.Commit();
+                if (crashAfterCommit == true)
+                    Fault.Crash("order commit");
             }
-
-            if (crashAfterCommit == true)
-                Fault.Crash("order commit");
 
             if (!reliable)
             {
